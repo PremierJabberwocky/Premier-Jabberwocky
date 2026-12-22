@@ -19,9 +19,9 @@ button,select{font:500 16px Barlow,sans-serif;min-height:44px;border-radius:6px;
 </style></head><body>
 <style>
 .top{background:var(--cl);color:#fff;padding-block:12px 0;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
-.top h1{font-size:25px;margin-right:auto}.top nav{display:flex;gap:18px}.top a{color:#fff;text-decoration:none;padding:10px 0;border-bottom:3px solid transparent;font-weight:500}.top a[aria-current]{border-color:var(--ye)}
+.top h1{font-size:25px;margin-right:auto}.top nav{display:flex;flex-wrap:wrap;gap:0 18px}@media(max-width:420px){.top nav{gap:0 13px;font-size:15px}}.top a{color:#fff;text-decoration:none;padding:10px 0;border-bottom:3px solid transparent;font-weight:500}.top a[aria-current]{border-color:var(--ye)}
 </style>
-<header class="band top"><h1>Analítica Premier</h1><nav aria-label="Secciones"><a href="#resultados">Resultados</a><a href="#partidos">Próximos</a><a href="#equipos">Equipos</a><a href="#precision">Precisión</a></nav></header>
+<header class="band top"><h1>Analítica Premier</h1><nav aria-label="Secciones"><a href="#resultados">Resultados</a><a href="#partidos">Próximos</a><a href="#equipos">Equipos</a><a href="#precision">Precisión</a><a href="#redes">Redes</a></nav></header>
 <style>.warn{background:var(--ye);color:#2a0a16;padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.warn p{margin:0;flex:1 1 260px;max-width:none}.warn label{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:#651330;color:#fff;font-weight:500;cursor:pointer}.warn input{position:absolute;opacity:0;width:1px;height:1px}.warn label:focus-within{outline:3px solid #2a0a16;outline-offset:2px}</style>
 <section class="band warn"><p id="st" role="status">Cargando resultados…</p></section>
 <main id="v-resultados">
@@ -77,6 +77,14 @@ button,select{font:500 16px Barlow,sans-serif;min-height:44px;border-radius:6px;
 <section class="band"><div class="two"><div><h3>Cuando dice 60%, ¿pasa el 60%?</h3><p class="mut">Cada punto agrupa pronósticos parecidos. Mientras más cerca de la línea, más confiable es la probabilidad.</p><svg id="cal" role="img" aria-label="Probabilidad pronosticada frente a frecuencia real"></svg></div>
 <div><h3>Aciertos por temporada</h3><div id="sea"></div><h3 style="margin-top:28px">Cómo funciona</h3><p>Un modelo de goles estima el ataque y la defensa de cada equipo con resultados y tiros al arco. Los partidos recientes pesan más: el peso baja a la mitad cada 200 días. Luego suma la ventaja de local y calcula cada marcador posible.</p><p>No considera lesiones, fichajes, cansancio ni clima. Si un partido no trae tiros al arco, usa solo sus goles.</p></div></div></section>
 </main>
+<main id="v-redes" hidden>
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 28px}.seg{display:flex}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true],.go{background:var(--cl);color:#fff;border-color:var(--cl)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:32px 24px}#cards canvas{width:100%;height:auto;display:block;border-radius:6px}#cards div{display:flex;gap:8px;margin-top:10px}#cards div button{flex:1;padding:0 8px}
+</style>
+<section class="band"><h2>Imágenes listas para compartir</h2><p class="mut" style="margin-top:10px">Descarga la imagen de un partido y copia el texto para acompañarla. Las probabilidades son las mismas del sitio.</p>
+<div class="tools"><select id="kr" aria-label="Fecha"></select><span class="seg" role="group" aria-label="Formato"><button id="k0" aria-pressed="true">Publicación</button><button id="k1" aria-pressed="false">Historia</button></span><button id="kall" class="go">Descargar todas</button></div><p id="kst" role="status"></p><div id="cards"></div></section>
+</main>
 <footer class="band mut" style="border-top:1px solid var(--line)"><small>Datos: <a style="color:inherit" href="https://github.com/openfootball/england">openfootball</a> y <a style="color:inherit" href="https://www.football-data.co.uk/">football-data.co.uk</a>. Proyecto independiente, sin vínculo con la Premier League. Son estimaciones estadísticas, no consejos de apuestas.</small></footer>
 <script type="module">
 const D=await fetch("datos.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{document.getElementById("st").textContent="No se pudieron cargar los datos. Vuelve a intentarlo en unos minutos.";throw Error("datos")});
@@ -131,6 +139,7 @@ function table(){const t=T.map((_,i)=>({i,j:0,g:0,e:0,p:0,f:0,c:0}));for(const f
  const pl=F.filter(f=>f.s),k=pl.filter(f=>pre(f).ok).length,lo=pl.filter(f=>res(f.s)===0).length;
  $('ms').textContent=`Acertó ${k} de ${pl.length} partidos. Elegir siempre al local habría acertado ${lo}.`;
  $('mb').innerHTML=`<div class="cmp">${[['Este modelo',k,C[0]],['Siempre local',lo,C[1]]].map(x=>`<span>${x[0]}</span><i style="width:${x[1]/pl.length*100}%;background:${x[2]}">${n1(x[1]/pl.length*100)}%</i>`).join('')}</div>`}
+const pct=p=>{const r=p.map(x=>Math.round(x*100));r[r.indexOf(Math.max(...r))]+=100-r[0]-r[1]-r[2];return r};
 const C=['var(--sky)','var(--dr)','var(--ye)'];
 function form(t){return D.h2x.filter(g=>g[1]===t||g[2]===t).slice(-5).reverse().map(g=>{const c=g[1]===t,a=c?g[3]:g[4],b=c?g[4]:g[3];return`<div class="row"><small class="mut">${dt(g[0],sh)}</small><span>${nm(c?g[2]:g[1])} <small class="mut">${c?'local':'visita'}</small></span><span>${a}-${b} <span class="pill" style="background:${a>b?'var(--sky)':a===b?'var(--dr)':'var(--ye)'}">${a>b?'G':a===b?'E':'P'}</span></span></div>`}).join('')}
 const LB=()=>{const f=F[S.m];return[`Ataque de ${nm(f.h)}`,`Defensa de ${nm(f.h)}`,`Ataque de ${nm(f.a)}`,`Defensa de ${nm(f.a)}`]};
@@ -143,9 +152,9 @@ function match(){const f=F[S.m];if(!f)return;const q=calc(f.h,f.a,S.j),adj=S.j.s
  let mx=0,bx=[0,0];for(let x=0;x<6;x++)for(let y=0;y<6;y++)if(q.M[x][y]>mx){mx=q.M[x][y];bx=[x,y]}
  $('mxl').textContent=`Filas: goles de ${nm(f.h)}. Columnas: goles de ${nm(f.a)}. El más probable es ${bx.join('-')}, con ${p0(mx)}.`;
  $('mx').innerHTML='<div></div>'+[0,1,2,3,4,5].map(y=>`<div><b>${y}</b></div>`).join('')+[0,1,2,3,4,5].map(x=>`<div><b>${x}</b></div>`+[0,1,2,3,4,5].map(y=>{const v=q.M[x][y],k=v/mx;return`<div style="background:color-mix(in srgb,#651330 ${Math.round(k*100)}%,#fff);color:${k>.45?'#fff':'#2a0a16'}">${v<.005?'<1':Math.round(v*100)}%</div>`}).join('')).join('')}
-function why(){const f=F[S.m],h=f.h,a=f.a,am=MD.att.reduce((x,y)=>x+y)/N,dm=MD.de.reduce((x,y)=>x+y)/N,g=i=>Math.exp(MD.mu+MD.ha/2+MD.att[i]-dm),c=i=>Math.exp(MD.mu+MD.ha/2+am-MD.de[i]),p=calc(h,a).p,k=p.indexOf(Math.max(...p)),A=MD.att[h]-MD.att[a],B=MD.de[h]-MD.de[a],b=x=>x>0?h:a,o=x=>x>0?a:h;
- $('wt').textContent=p[k]<.42?'Por qué se ve parejo':k===1?'Por qué el empate es probable':`Por qué ${p[k]<.55?'favorece un poco':'favorece'} a ${nm(k?a:h)}`;
- $('why').innerHTML=[[Math.abs(A),Math.abs(A)<.05?'Ataques parecidos':'Mejor ataque: '+nm(b(A)),`Ante un rival promedio, ${nm(b(A))} marcaría ${n2(g(b(A)))} goles y ${nm(o(A))}, ${n2(g(o(A)))}.`],[Math.abs(B),Math.abs(B)<.05?'Defensas parecidas':'Mejor defensa: '+nm(b(B)),`Ante un rival promedio, ${nm(b(B))} recibiría ${n2(c(b(B)))} goles y ${nm(o(B))}, ${n2(c(o(B)))}.`],[MD.ha,'Localía: '+nm(h),`Jugar en casa sube cerca de ${Math.round((Math.exp(MD.ha)-1)*100)}% sus goles esperados.`]].sort((x,y)=>y[0]-x[0]).map(x=>`<div><b>${x[1]}</b><p>${x[2]}</p></div>`).join('');
+function reasons(f){const h=f.h,a=f.a,am=MD.att.reduce((x,y)=>x+y)/N,dm=MD.de.reduce((x,y)=>x+y)/N,g=i=>Math.exp(MD.mu+MD.ha/2+MD.att[i]-dm),c=i=>Math.exp(MD.mu+MD.ha/2+am-MD.de[i]),p=calc(h,a).p,k=p.indexOf(Math.max(...p)),A=MD.att[h]-MD.att[a],B=MD.de[h]-MD.de[a],b=x=>x>0?h:a,o=x=>x>0?a:h;
+return{p,k,t:p[k]<.42?'Por qué se ve parejo':k===1?'Por qué el empate es probable':`Por qué ${p[k]<.55?'favorece un poco':'favorece'} a ${nm(k?a:h)}`,r:[[Math.abs(A),Math.abs(A)<.05?'Ataques parecidos':'Mejor ataque: '+nm(b(A)),`Ante un rival promedio, ${nm(b(A))} marcaría ${n2(g(b(A)))} goles y ${nm(o(A))}, ${n2(g(o(A)))}.`,b(A)],[Math.abs(B),Math.abs(B)<.05?'Defensas parecidas':'Mejor defensa: '+nm(b(B)),`Ante un rival promedio, ${nm(b(B))} recibiría ${n2(c(b(B)))} goles y ${nm(o(B))}, ${n2(c(o(B)))}.`,b(B)],[MD.ha,'Localía: '+nm(h),`Jugar en casa sube cerca de ${Math.round((Math.exp(MD.ha)-1)*100)}% sus goles esperados.`,h]].sort((x,y)=>{const v=p[k]<.42||k===1?-1:k?a:h;return(y[3]===v)-(x[3]===v)||y[0]-x[0]})}}
+function why(){const f=F[S.m],h=f.h,a=f.a,w=reasons(f);$('wt').textContent=w.t;$('why').innerHTML=w.r.map(x=>`<div><b>${x[1]}</b><p>${x[2]}</p></div>`).join('');
  const rd=t=>{const l=F.filter(x=>x.i!==f.i&&x.d<f.d&&(x.h===t||x.a===t)).map(x=>x.d).sort().pop();return l?dn(f.d)-dn(l):null},x=rd(h),y=rd(a);
  $('rest').textContent=x!=null&&y!=null?`Desde su partido de liga anterior: ${nm(h)}, ${x} días; ${nm(a)}, ${y} días. Es solo informativo: no incluye copas ni cambia las probabilidades.`:''}
 function sliders(){$('sl').innerHTML=LB().map((t,i)=>`<label class="sl" for="j${i}"><span>${t}</span><output id="o${i}">${S.j[i]?'−'+S.j[i]+'%':'0%'}</output><input type="range" id="j${i}" min="0" max="40" step="5" value="${S.j[i]}"></label>`).join('')}
@@ -153,7 +162,7 @@ function detail(){const f=F[S.m];match();why();sliders();$('f1').textContent='Ú
  const g=[...D.h2,...D.h2x].filter(g=>g[1]===f.h&&g[2]===f.a||g[1]===f.a&&g[2]===f.h).slice(-5).reverse();
  $('hh').innerHTML=g.length?g.map(g=>`<div class="row"><small class="mut">${dt(g[0],{month:'short',year:'2-digit'})}</small><span>${nm(g[1])} – ${nm(g[2])}</span><b>${g[3]}-${g[4]}</b></div>`).join(''):'<p class="mut">No hay partidos de liga entre ellos en este período.</p>'}
 function list(){$('round').innerHTML=rounds.map(r=>`<option value="${r}">Fecha ${r}</option>`).join('');$('round').value=S.r;$('prev').disabled=S.r===rounds[0];$('next').disabled=S.r===rounds.at(-1);
- $('list').innerHTML=open.filter(f=>f.r===S.r).map(f=>{const p=calc(f.h,f.a).p;return`<button class="m" data-m="${f.i}" aria-pressed="${f.i===S.m}"><span>${nm(f.h)} – ${nm(f.a)}</span><i>${p.map((v,i)=>`<span style="width:${v*100}%;background:${['#4fa9da','#c795a7','#f0b800'][i]}"></span>`).join('')}</i><small>${dt(f.d,{weekday:'short',...sh})}</small><small>${p.map(v=>`<span>${p0(v)}</span>`).join('')}</small></button>`}).join('')}
+ $('list').innerHTML=open.filter(f=>f.r===S.r).map(f=>{const p=calc(f.h,f.a).p;return`<button class="m" data-m="${f.i}" aria-pressed="${f.i===S.m}"><span>${nm(f.h)} – ${nm(f.a)}</span><i>${p.map((v,i)=>`<span style="width:${v*100}%;background:${['#4fa9da','#c795a7','#f0b800'][i]}"></span>`).join('')}</i><small>${dt(f.d,{weekday:'short',...sh})}</small><small>${pct(p).map(v=>`<span>${v}%</span>`).join('')}</small></button>`}).join('')}
 function teams(){const am=MD.att.reduce((a,b)=>a+b)/N,dm=MD.de.reduce((a,b)=>a+b)/N,R=T.map((t,i)=>({i,a:Math.exp(MD.mu+MD.ha/2+MD.att[i]-dm),c:Math.exp(MD.mu+MD.ha/2+am-MD.de[i])}));
  R.sort({d:(x,y)=>y.a-y.c-x.a+x.c,a:(x,y)=>y.a-x.a,c:(x,y)=>x.c-y.c}[S.o]);const mx=Math.max(...R.flatMap(r=>[r.a,r.c]));$('ord').value=S.o;
  $('tl').innerHTML=R.map((r,k)=>`<div class="tm"><span class="mut">${k+1}</span><b>${nm(r.i)}</b>${[['a','#4fa9da'],['c','#f0b800']].map(([z,c])=>`<span class="bar"><i style="width:calc((100% - 44px)*${r[z]/mx});background:${c}"></i>${n2(r[z])}</span>`).join('')}</div>`).join('')}
@@ -162,7 +171,7 @@ $('ptit').textContent=`Acierta el resultado en ${n1(D.all[0])}% de los partidos,
 $('cmp').innerHTML=bars(D.all);$('sea').innerHTML=D.sea.map(s=>`<b>${s[0]}</b>${bars(s.slice(1))}`).join('');
 function cal(){const s=$('cal'),w=s.clientWidth,h=320;if(!w)return;const X=v=>44+v/90*(w-60),Y=v=>h-44-v/90*(h-60);
  s.innerHTML=[0,20,40,60,80].map(v=>`<line x1="44" x2="${w-16}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="36" y="${Y(v)+5}" text-anchor="end">${v}</text><text x="${X(v)}" y="${h-24}" text-anchor="middle">${v}</text>`).join('')+`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(90)}" y2="${Y(90)}" stroke="var(--mut)" stroke-dasharray="5 5"/>`+D.cal.map(c=>`<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${4+Math.sqrt(c[2])/5}" fill="#4fa9da" stroke="var(--ink)"><title>Pronosticó ${c[0]}%, ocurrió ${c[1]}% (${c[2]} casos)</title></circle>`).join('')+`<text x="50" y="14">Ocurrió (%)</text><text x="${w-16}" y="${h-4}" text-anchor="end">Pronosticó (%)</text>`}
-function view(){let h=location.hash.slice(1);const pm=h.match(/^partido-(\d+)$/),pf=pm&&F[pm[1]];if(pm){h='partidos';if(pf&&!pf.s&&S.m!==pf.i){S.m=pf.i;S.r=pf.r;S.j=[0,0,0,0];list();detail()}}const v=['partidos','equipos','precision'].includes(h)?h:'resultados';for(const k of['resultados','partidos','equipos','precision'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));cal()}
+function view(){let h=location.hash.slice(1);const pm=h.match(/^partido-(\d+)$/),pf=pm&&F[pm[1]];if(pm){h='partidos';if(pf&&!pf.s&&S.m!==pf.i){S.m=pf.i;S.r=pf.r;S.j=[0,0,0,0];list();detail()}}const v=['partidos','equipos','precision','redes'].includes(h)?h:'resultados';for(const k of['resultados','partidos','equipos','precision','redes'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));cal();if(v==='redes')cards()}
 function setR(r){S.r=r;S.m=open.find(f=>f.r===r).i;S.j=[0,0,0,0];list();detail()}
 $('round').onchange=e=>setR(+e.target.value);$('prev').onclick=()=>setR(rounds[rounds.indexOf(S.r)-1]);$('next').onclick=()=>setR(rounds[rounds.indexOf(S.r)+1]);
 $('list').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.m=+b.dataset.m;S.j=[0,0,0,0];list();detail();history.replaceState(null,'','#partido-'+S.m);$('list').querySelector('[aria-pressed=true]').focus({preventScroll:true});scrollTo({top:0})};
@@ -170,6 +179,31 @@ $('sl').oninput=e=>{const i=+e.target.id[1];S.j[i]=+e.target.value;$('o'+i).text
 $('reset').onclick=()=>{S.j=[0,0,0,0];sliders();match()};$('ord').onchange=e=>{S.o=e.target.value;teams()};
 const all=()=>{results();table();list();if(open.length)detail();teams();view()};
 const setQ=q=>{S.q=q;results()};$('rr').onchange=e=>setQ(+e.target.value);$('rp').onclick=()=>setQ(done[done.indexOf(S.q)-1]);$('rn').onclick=()=>setQ(done[done.indexOf(S.q)+1]);
+// Imágenes para redes
+let kr=0,kf=0;const URLS=(location.host+location.pathname).replace(/\/(index\.html)?$/,'');
+const wrap=(c,t,x,y,w,lh)=>{let l='';for(const p of t.split(' ')){if(c.measureText(l+p).width>w&&l){c.fillText(l.trim(),x,y);y+=lh;l=''}l+=p+' '}c.fillText(l.trim(),x,y);return y+lh};
+const best=f=>{const M=calc(f.h,f.a).M;let b=[0,0];M.forEach((r,x)=>r.forEach((v,y)=>{if(v>M[b[0]][b[1]])b=[x,y]}));return[b.join('-'),M[b[0]][b[1]]]};
+function paint(cv,f,story){const W=1080,H=story?1920:1350,c=cv.getContext('2d'),B='"Barlow Condensed","Arial Narrow",sans-serif',T2='Barlow,Arial,sans-serif',X=72,w=reasons(f),r=pct(w.p),o=story?150:0,g=story?20:0;cv.width=W;cv.height=H;
+ const fit=(t,z,m)=>{do c.font=`700 ${z}px ${B}`;while(c.measureText(t).width>m&&(z-=4));return z};
+ c.fillStyle='#651330';c.fillRect(0,0,W,H);c.strokeStyle='#7d2443';c.lineWidth=5;c.beginPath();c.arc(W/2,o+300,250,0,7);c.moveTo(0,o+300);c.lineTo(W,o+300);c.stroke();
+ c.textBaseline='alphabetic';c.fillStyle='#ffd23f';c.font=`700 40px ${B}`;c.fillText(`Fecha ${f.r}`,X,o+100);c.fillStyle='#fff';c.font=`500 34px ${T2}`;c.textAlign='right';c.fillText(dt(f.d,{weekday:'long',day:'numeric',month:'long'}),W-X,o+100);
+ c.textAlign='left';fit(nm(f.h),150,W-2*X);c.fillText(nm(f.h),X,o+262);c.textAlign='right';fit(nm(f.a),150,W-2*X);c.fillText(nm(f.a),W-X,o+430);c.textAlign='left';
+ let y=o+500+g;const bw=W-2*X,mn=170,ex=bw-3*mn;let x=X;['#9fd4f3','#d9b7c4','#ffd23f'].forEach((k,i)=>{const q=mn+ex*w.p[i];c.fillStyle=k;c.fillRect(x,y,q+1,190);c.fillStyle='#2a0a16';c.font=`700 88px ${B}`;c.fillText(r[i]+'%',x+22,y+98);c.font=`500 32px ${T2}`;c.fillText(['Local','Empate','Visita'][i],x+22,y+152);x+=q});
+ y+=190+g;c.fillStyle='#fff';const b=best(f);c.fillStyle='#f0d8e0';c.font=`500 34px ${T2}`;c.fillText(`Marcador exacto más probable (${p0(b[1])})`,X,y+88);c.textAlign='right';c.fillStyle='#fff';c.font=`700 84px ${B}`;c.fillText(b[0].replace('-',' - '),W-X,y+104);c.textAlign='left';
+ y+=150+g;c.fillStyle='#fff';c.fillRect(0,y,W,H-y);c.fillStyle='#2a0a16';y+=78+g;fit(w.t,60,bw);c.fillText(w.t,X,y);y+=66+g;
+ for(const e of w.r.slice(0,2)){c.fillStyle='#651330';c.font=`700 44px ${B}`;c.fillText(e[1],X,y);c.fillStyle='#2a0a16';c.font=`400 33px ${T2}`;y=wrap(c,e[2],X,y+44,bw,42)+22+g}
+ const fy=H-(story?190:44);c.fillStyle='#6d4a57';c.font=`500 27px ${T2}`;c.fillText(URLS,X,fy-36);c.font=`400 25px ${T2}`;c.fillText('Estimación estadística. No es un consejo de apuestas.',X,fy)}
+const slug=f=>`fecha-${f.r}-${nm(f.h)}-${nm(f.a)}${kf?'-historia':''}`.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';
+const cap=f=>{const w=reasons(f),r=pct(w.p),b=best(f);return`${nm(f.h)} vs. ${nm(f.a)}, fecha ${f.r}\n\nGana ${nm(f.h)}: ${r[0]}%\nEmpate: ${r[1]}%\nGana ${nm(f.a)}: ${r[2]}%\nMarcador más probable: ${b[0]}\n\n${w.r[0][1]}. ${w.r[0][2]}\n\nMás análisis: ${location.origin+location.pathname}#partido-${f.i}\nEstimación estadística, no es un consejo de apuestas.`};
+const save=(cv,n)=>new Promise(ok=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);ok()},'image/png'));
+async function cards(){if(!open.length){$('kst').textContent='No quedan partidos por jugar.';return}
+ if(!rounds.includes(kr))kr=S.r;$('kr').innerHTML=rounds.map(r=>`<option value="${r}">Fecha ${r}</option>`).join('');$('kr').value=kr;$('k0').setAttribute('aria-pressed',!kf);$('k1').setAttribute('aria-pressed',!!kf);
+ try{await Promise.all(['700 40px "Barlow Condensed"','400 30px Barlow','500 30px Barlow'].map(f=>document.fonts.load(f,'áé%')))}catch(_){}
+ const g=open.filter(f=>f.r===kr);$('cards').innerHTML=g.map(f=>`<article><canvas data-c="${f.i}" role="img" aria-label="Pronóstico de ${nm(f.h)} contra ${nm(f.a)}"></canvas><div><button data-d="${f.i}">Descargar</button><button data-t="${f.i}">Copiar texto</button></div></article>`).join('');
+ for(const f of g)paint($('cards').querySelector(`[data-c="${f.i}"]`),f,kf)}
+$('kr').onchange=e=>{kr=+e.target.value;cards()};$('k0').onclick=()=>{kf=0;cards()};$('k1').onclick=()=>{kf=1;cards()};
+$('kall').onclick=async()=>{const l=[...$('cards').querySelectorAll('canvas')];for(const[i,c]of l.entries()){$('kst').textContent=`Descargando ${i+1} de ${l.length}…`;await save(c,slug(F[c.dataset.c]));await new Promise(r=>setTimeout(r,400))}$('kst').textContent='Listo. Si solo llegó una, permite las descargas múltiples cuando el navegador lo pregunte.'};
+$('cards').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){const f=F[b.dataset.d];save($('cards').querySelector(`[data-c="${f.i}"]`),slug(f))}else{try{await navigator.clipboard.writeText(cap(F[b.dataset.t]));b.textContent='Copiado'}catch(_){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar texto',1800)}};
 build();all();
 const ro=new ResizeObserver(cal);ro.observe($('cal'));addEventListener('hashchange',()=>{view();scrollTo(0,0)});
 </script></body></html>
